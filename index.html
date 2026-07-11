@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа — ПАПИР МАРКЕТ</title>
+    <style>
+        :root {
+            --bg-color: #e7ebf0; /* Родной светлый фон мессенджера Telegram */
+            --card-bg: #ffffff;  /* Чистая белая подложка для формы */
+            --input-bg: #f4f5f7; /* Комфортные светлые поля */
+            --text-color: #222222; 
+            --accent-color: #248bcf; /* Оригинальный синий Telegram */
+            --accent-hover: #1c77b2;
+            --border-color: #dcdfe6;
+            --warning-color: #b45309; 
+            --warning-bg: #fef3c7;    
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+
+        .order-container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f1f1f;
+        }
+
+        .warning-box {
+            margin: 12px 0 0 0;
+            font-size: 13px;
+            color: var(--warning-color);
+            background-color: var(--warning-bg);
+            font-weight: 600;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #fef08a;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #707579; 
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--text-color);
+            padding: 12px 14px;
+            font-size: 15px;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(36, 139, 207, 0.15);
+        }
+
+        .form-group input::placeholder {
+            color: #a3a6ac;
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23707579' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px;
+            padding-right: 40px !important;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 11px;
+            color: #94999e;
+            margin-top: 16px;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="order-container">
+    <div class="header">
+        <h2>Заявка на товар</h2>
+        <div class="warning-box">⚠️ ВНИМАНИЕ! Минимальная партия отгрузки от 5 тонн.</div>
+    </div>
+    
+    <form id="tgOrderForm">
+        <!-- В выпадающем списке только нужные позиции (макулатура удалена) -->
+        <div class="form-group">
+            <label>Выберите продукт</label>
+            <select name="product" required>
+                <option value="" disabled selected>-- Нажмите для выбора --</option>
+                <option value="Крафт-бумага (мешочная)">Крафт-бумага (мешочная)</option>
+                <option value="Бумага для гофрирования (Флютинг)">Бумага для гофрирования (Флютинг)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Необходимый объем (от 5 тонн)</label>
+            <input type="text" name="volume" placeholder="Например: 5 тонн или 12 тонн" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Ваше Имя / Организация</label>
+            <input type="text" name="fio" placeholder="Иван или ООО «Вектор»" required>
+        </div>
+        
+        <!-- Поле юзернейма полностью вырезано, телефон на всю ширину страницы -->
+        <div class="form-group">
+            <label>Телефон для связи</label>
+            <input type="tel" name="phone" placeholder="+7 (999) 000-00-00" required>
+        </div>
+        
+        <button type="submit" class="btn-submit">Отправить заказ</button>
+    </form>
+    
+    <div class="footer-note">Отправляя заявку, вы соглашаетесь на обработку персональных данных.</div>
+</div>
+
+<script>
+    document.getElementById('tgOrderForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Заявка принята! Менеджер свяжется с вами.');
+    });
+</script>
+
+</body>
+</html>
