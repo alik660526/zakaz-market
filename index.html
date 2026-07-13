@@ -13,8 +13,7 @@
             --accent-color: #248bcf; /* Оригинальный синий Telegram */
             --accent-hover: #1c77b2;
             --border-color: #dcdfe6;
-            --warning-color: #b45309; 
-            --warning-bg: #fef3c7;    
+            --required-color: #e53e3e; /* Красный цвет для звездочек */
         }
 
         body {
@@ -54,19 +53,6 @@
             color: #1f1f1f;
         }
 
-        .warning-box {
-            margin: 12px 0 0 0;
-            font-size: 13px;
-            color: var(--warning-color);
-            background-color: var(--warning-bg);
-            font-weight: 600;
-            padding: 10px 14px;
-            border-radius: 8px;
-            border: 1px solid #fef08a;
-            line-height: 1.4;
-            text-align: center;
-        }
-
         .form-group {
             margin-bottom: 16px;
         }
@@ -79,7 +65,12 @@
             color: #707579; 
         }
 
-        .form-group input, .form-group select {
+        .form-group label .required {
+            color: var(--required-color);
+            margin-left: 2px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%;
             background-color: var(--input-bg);
             border: 1px solid transparent;
@@ -90,15 +81,21 @@
             box-sizing: border-box;
             outline: none;
             transition: all 0.2s;
+            font-family: inherit;
         }
 
-        .form-group input:focus, .form-group select:focus {
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             border-color: var(--accent-color);
             background-color: #ffffff;
             box-shadow: 0 0 0 3px rgba(36, 139, 207, 0.15);
         }
 
-        .form-group input::placeholder {
+        .form-group input::placeholder, .form-group textarea::placeholder {
             color: #a3a6ac;
         }
 
@@ -149,13 +146,11 @@
 <div class="order-container">
     <div class="header">
         <h2>Заявка на товар</h2>
-        <div class="warning-box">⚠️ ВНИМАНИЕ! Минимальная партия отгрузки от 5 тонн.</div>
     </div>
     
     <form id="tgOrderForm">
-        <!-- В выпадающем списке только нужные позиции (макулатура удалена) -->
         <div class="form-group">
-            <label>Выберите продукт</label>
+            <label>Выберите продукт<span class="required">*</span></label>
             <select name="product" required>
                 <option value="" disabled selected>-- Нажмите для выбора --</option>
                 <option value="Крафт-бумага (мешочная)">Крафт-бумага (мешочная)</option>
@@ -164,19 +159,23 @@
         </div>
 
         <div class="form-group">
-            <label>Необходимый объем (от 5 тонн)</label>
+            <label>Необходимый объем<span class="required">*</span></label>
             <input type="text" name="volume" placeholder="Например: 5 тонн или 12 тонн" required>
         </div>
         
         <div class="form-group">
-            <label>Ваше Имя / Организация</label>
+            <label>Ваше Имя / Организация<span class="required">*</span></label>
             <input type="text" name="fio" placeholder="Иван или ООО «Вектор»" required>
         </div>
         
-        <!-- Поле юзернейма полностью вырезано, телефон на всю ширину страницы -->
         <div class="form-group">
-            <label>Телефон для связи</label>
+            <label>Телефон для связи<span class="required">*</span></label>
             <input type="tel" name="phone" placeholder="+7 (999) 000-00-00" required>
+        </div>
+
+        <div class="form-group">
+            <label>Сообщение</label>
+            <textarea name="message" placeholder="Дополнительные пожелания, адрес доставки или комментарий к заказу"></textarea>
         </div>
         
         <button type="submit" class="btn-submit">Отправить заказ</button>
@@ -186,9 +185,53 @@
 </div>
 
 <script>
+    // СЮДА ВСТАВЬ СВОИ ДАННЫЕ ИЗ ШАГА 1, ЧТОБЫ ЗАЯВКИ УЛЕТАЛИ В ТЕЛЕГРАМ-ГРУППУ
+    const TOKEN = "СЮДА_ВСТАВЬ_ТОКЕН_БОТА";
+    const CHAT_ID = "СЮДА_ВСТАВЬ_ID_ГРУППЫ_С_МИНУСОМ";
+    const URI_API = `https://api.telegram.org/bot${TOKEN}/sendMessage`;
+
     document.getElementById('tgOrderForm').addEventListener('submit', function(e) {
         e.preventDefault();
-        alert('Заявка принята! Менеджер свяжется с вами.');
+        
+        const product = this.product.value;
+        const volume = this.volume.value;
+        const fio = this.fio.value;
+        const phone = this.phone.value;
+        const userMessage = this.message.value.trim();
+
+        // Формируем текст сообщения
+        let message = `🔔 <b>Новая заявка с сайта!</b>\n\n`;
+        message += `📦 <b>Продукт:</b> ${product}\n`;
+        message += `⚖️ <b>Объем:</b> ${volume}\n`;
+        message += `👤 <b>Заказчик:</b> ${fio}\n`;
+        message += `📞 <b>Телефон:</b> ${phone}`;
+        
+        // Если пользователь написал комментарий — добавляем его в сообщение Telegram
+        if (userMessage) {
+            message += `\n💬 <b>Сообщение:</b> ${userMessage}`;
+        }
+
+        // Отправка запроса в Telegram
+        fetch(URI_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: CHAT_ID,
+                parse_mode: 'html',
+                text: message
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                alert('Заявка успешно отправлена в отдел продаж!');
+                this.reset();
+            } else {
+                alert('Ошибка отправки. Попробуйте позже.');
+            }
+        })
+        .catch(err => {
+            alert('Ошибка сети. Проверьте подключение.');
+        });
     });
 </script>
 
